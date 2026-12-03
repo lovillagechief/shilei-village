@@ -2,7 +2,7 @@
 <script>
 /* 每次開啟頁面檢查 GitHub Pages 版本；有新版時自動重新載入，包含管理後台。 */
 (() => {
-  const CURRENT_BUILD = "20261203-2135";
+  const CURRENT_BUILD = "20261203-2145";
   const VERSION_URL = new URL("version.json", document.baseURI);
   VERSION_URL.searchParams.set("_", Date.now().toString());
   fetch(VERSION_URL, { cache: "no-store" })
@@ -43,7 +43,7 @@
 <div class="field"><label>聯絡電話 <span class="required">*</span></label><input id="phone" required maxlength="30" inputmode="tel" autocomplete="tel"></div>
 <div class="field full"><label><input id="agree" type="checkbox" required style="width:auto"> 我已閱讀個資及公開資訊說明，並同意提供資料以處理本次通報。</label><div class="help">姓名及電話僅供案件處理使用，不會出現在公開案件頁面。第一階段尚未提供 LINE 通知綁定。</div></div>
 </div><div id="message" class="notice hidden" role="status"></div><div style="margin-top:18px"><button id="submitBtn" class="btn" type="submit">送出通報</button></div></form></main>
-<footer>桃園市新屋區石磊里｜里民服務平台</footer>
+<footer>桃園市新屋區石磊里｜里民服務平台<br><a class="footer-admin-link" href="admin.html">管理員登入</a></footer>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script src="js/config.js"></script><script src="js/common.js"></script><script>
 const map=L.map('pickMap').setView([24.972,120.995],15);L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap'}).addTo(map);let marker;
 const locationStatus=document.querySelector('#locationStatus');

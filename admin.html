@@ -4,7 +4,7 @@
 <script>
 /* 每次開啟頁面檢查 GitHub Pages 版本；有新版時自動重新載入，包含管理後台。 */
 (() => {
-  const CURRENT_BUILD = "20261203-2135";
+  const CURRENT_BUILD = "20261203-2145";
   const VERSION_URL = new URL("version.json", document.baseURI);
   VERSION_URL.searchParams.set("_", Date.now().toString());
   fetch(VERSION_URL, { cache: "no-store" })

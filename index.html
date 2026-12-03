@@ -2,7 +2,7 @@
 <script>
 /* 每次開啟頁面檢查 GitHub Pages 版本；有新版時自動重新載入，包含管理後台。 */
 (() => {
-  const CURRENT_BUILD = "20261203-2135";
+  const CURRENT_BUILD = "20261203-2145";
   const VERSION_URL = new URL("version.json", document.baseURI);
   VERSION_URL.searchParams.set("_", Date.now().toString());
   fetch(VERSION_URL, { cache: "no-store" })
@@ -40,7 +40,7 @@
 </section>
 <section class="card"><h2>通報前請留意</h2><ul><li>請盡量提供清楚的問題地點及現場照片。</li><li>案件會公開顯示問題描述、地點及處理進度。</li><li>請勿在照片中包含身分證件、個人文件或其他敏感個資。</li><li>通報人的姓名及電話不會公開顯示。</li></ul></section>
 <section><h2>最新通報案件</h2><div id="latest" class="case-list"><p class="muted">載入中…</p></div></section></main>
-<footer>桃園市新屋區石磊里｜里民服務平台</footer>
+<footer>桃園市新屋區石磊里｜里民服務平台<br><a class="footer-admin-link" href="admin.html">管理員登入</a></footer>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="js/config.js"></script><script src="js/common.js"></script><script>
 (async()=>{try{const rows=await getPublicReports();const el=document.querySelector("#latest");el.innerHTML=rows.slice(0,3).map(r=>`<a class="case-card" href="case.html?id=${encodeURIComponent(r.case_number)}"><h3>${escapeHtml(r.case_number)} <span class="tag ${statusClass(r.status)}">${escapeHtml(r.status)}</span></h3><p>${escapeHtml(r.category)}｜${escapeHtml(r.location)}</p><p class="muted">${fmtDate(r.created_at)}</p></a>`).join("")||'<p class="muted">目前尚無公開案件。</p>'}catch(e){document.querySelector("#latest").innerHTML='<p class="muted">目前無法載入案件，請稍後再試。</p>'}})();
 </script></body></html>

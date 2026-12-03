@@ -2,7 +2,7 @@
 <script>
 /* 每次開啟頁面檢查 GitHub Pages 版本；有新版時自動重新載入，包含管理後台。 */
 (() => {
-  const CURRENT_BUILD = "20261203-2135";
+  const CURRENT_BUILD = "20261203-2145";
   const VERSION_URL = new URL("version.json", document.baseURI);
   VERSION_URL.searchParams.set("_", Date.now().toString());
   fetch(VERSION_URL, { cache: "no-store" })
@@ -32,7 +32,7 @@
 })();
 </script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>案件進度｜石磊里</title><link rel="stylesheet" href="css/style.css"></head><body>
 <header><div class="container"><div class="brand">里民服務平台</div><div class="subbrand">桃園市新屋區石磊里</div><nav><a href="index.html">首頁</a><a href="report.html">我要通報</a><a href="cases.html">案件列表</a><a href="map.html">案件地圖</a></nav></div></header>
-<main class="container"><h1 class="page-title">案件進度查詢</h1><div class="toolbar"><input id="caseNo" placeholder="輸入案件編號"><button id="search" class="btn">查詢案件</button></div><div id="detail" class="card"><p class="muted">請輸入案件編號，或從案件列表點選案件。</p></div></main><footer>桃園市新屋區石磊里｜里民服務平台</footer>
+<main class="container"><h1 class="page-title">案件進度查詢</h1><div class="toolbar"><input id="caseNo" placeholder="輸入案件編號"><button id="search" class="btn">查詢案件</button></div><div id="detail" class="card"><p class="muted">請輸入案件編號，或從案件列表點選案件。</p></div></main><footer>桃園市新屋區石磊里｜里民服務平台<br><a class="footer-admin-link" href="admin.html">管理員登入</a></footer>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="js/config.js"></script><script src="js/common.js"></script><script>
 async function loadCase(no){const el=$('#detail');el.innerHTML='<p class="muted">查詢中…</p>';try{const {data:r,error}=await supabaseClient.from('public_reports').select('*').eq('case_number',no).maybeSingle();if(error)throw error;if(!r){el.innerHTML='<p>查無此案件，請確認案件編號。</p>';return;}
 const [{data:updates,error:ue},{data:photos,error:pe}]=await Promise.all([supabaseClient.from('public_report_updates').select('*').eq('report_id',r.id).order('created_at',{ascending:true}),supabaseClient.from('public_report_photos').select('*').eq('report_id',r.id).order('created_at')]);if(ue)throw ue;if(pe)throw pe;
