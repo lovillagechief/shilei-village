@@ -1,0 +1,5 @@
+本資料夾為完整網站根目錄內容。
+請將資料夾「裡面的所有檔案」上傳到 GitHub repository 根目錄。
+部署步驟請閱讀：從零部署與移轉指南.md
+js/config.js 目前是空白範例，部署前必須填入新 Supabase 專案的 URL、Legacy anon public key、Edge Function URL。
+Node.js 已安裝可跳過安裝；Supabase CLI 使用 npx 呼叫，部署 Edge Function 不需要 Docker（--use-api）。

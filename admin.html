@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>里長管理後台｜石磊里</title>
+  <link rel="stylesheet" href="css/style.css"><link rel="stylesheet" href="css/admin.css">
+</head>
+<body class="admin-body">
+<header><div class="container"><div class="brand">里民服務平台｜管理後台</div><div class="subbrand">桃園市新屋區石磊里</div><nav><a href="index.html">返回民眾首頁</a><a href="cases.html" target="_blank" rel="noopener">公開案件列表</a></nav></div></header>
+<main class="container admin-main">
+  <section id="loginPanel" class="admin-login card">
+    <h1 class="page-title">里長登入</h1>
+    <p class="muted">請使用已由系統管理者建立並授權的電子郵件帳號。</p>
+    <form id="loginForm" class="form-grid">
+      <div class="field full"><label for="email">電子郵件</label><input id="email" type="email" autocomplete="username" required maxlength="254"></div>
+      <div class="field full"><label for="password">密碼</label><input id="password" type="password" autocomplete="current-password" required></div>
+      <div class="field full"><button class="btn" id="loginBtn" type="submit">登入管理後台</button></div>
+    </form>
+    <div class="field full" style="margin-top:12px"><button class="btn secondary" id="forgotPasswordBtn" type="button">忘記密碼？寄送重設連結</button></div>
+    <div id="loginMessage" class="notice hidden" role="status"></div>
+  </section>
+
+  <section id="resetPanel" class="admin-login card hidden">
+    <h1 class="page-title">設定新密碼</h1>
+    <p class="muted">請輸入新密碼。建議至少 10 個字元，並混合大小寫字母、數字。</p>
+    <form id="resetForm" class="form-grid">
+      <div class="field full"><label for="newPassword">新密碼</label><input id="newPassword" type="password" autocomplete="new-password" minlength="10" required></div>
+      <div class="field full"><label for="confirmPassword">再次輸入新密碼</label><input id="confirmPassword" type="password" autocomplete="new-password" minlength="10" required></div>
+      <div class="field full"><button class="btn" id="resetPasswordBtn" type="submit">更新密碼</button></div>
+    </form>
+    <div id="resetMessage" class="notice hidden" role="status"></div>
+  </section>
+
+  <section id="dashboard" class="hidden">
+    <div class="admin-heading"><div><h1 class="page-title">案件管理</h1><p id="adminIdentity" class="muted"></p></div><button id="logoutBtn" class="btn secondary">登出</button></div>
+    <div id="globalMessage" class="notice hidden" role="status"></div>
+    <div class="admin-stats" id="stats"></div>
+    <div class="card admin-list-panel">
+      <div class="admin-list-heading"><h2>通報案件</h2><button id="refreshBtn" class="btn secondary">重新整理</button></div>
+      <div class="admin-filters">
+        <input id="searchInput" type="search" placeholder="搜尋案件編號、地點、通報人或電話">
+        <select id="statusFilter"><option value="">全部狀態</option><option>待確認</option><option>已受理</option><option>處理中</option><option>已轉交權責單位</option><option>已完成</option><option>暫無法處理</option></select>
+        <select id="categoryFilter"><option value="">全部類別</option></select>
+      </div>
+      <div class="table-wrap"><table class="admin-table"><thead><tr><th>案件編號</th><th>類別／地點</th><th>狀態</th><th>通報時間</th><th>通報人</th><th></th></tr></thead><tbody id="reportRows"><tr><td colspan="6" class="muted">載入中…</td></tr></tbody></table></div>
+      <p id="resultCount" class="muted small"></p>
+    </div>
+
+    <section id="detailPanel" class="card admin-detail hidden">
+      <div class="admin-list-heading"><div><h2 id="detailTitle">案件詳情</h2><p id="detailMeta" class="muted"></p></div><button id="closeDetailBtn" class="btn secondary">關閉</button></div>
+      <div id="privateInfo" class="private-info"></div>
+      <div class="admin-detail-grid">
+        <div><h3>案件內容</h3><div id="reportDescription"></div><div id="reportPhotos" class="admin-photos"></div></div>
+        <div><h3>地點</h3><div id="reportLocation"></div><div id="reportMapLink"></div></div>
+      </div>
+      <hr>
+      <h3>更新處理進度</h3>
+      <form id="updateForm" class="form-grid">
+        <input type="hidden" id="reportId">
+        <div class="field"><label for="newStatus">案件狀態</label><select id="newStatus" required><option>待確認</option><option>已受理</option><option>處理中</option><option>已轉交權責單位</option><option>已完成</option><option>暫無法處理</option></select></div>
+        <div class="field"><label for="priority">案件優先度</label><select id="priority"><option>一般</option><option>急件</option></select></div>
+        <div class="field"><label for="agency">承辦／權責單位</label><input id="agency" maxlength="120" placeholder="例如：新屋區公所"></div>
+        <div class="field"><label for="expectedDate">預計完成日期</label><input id="expectedDate" type="date"></div>
+        <div class="field full"><label for="publicReply">公開回覆（里民可看見）</label><textarea id="publicReply" maxlength="2000" placeholder="請說明目前處理情形、已採取措施或後續安排"></textarea></div>
+        <div class="field full"><label for="internalNote">內部備註（僅管理者可看見）</label><textarea id="internalNote" maxlength="3000" placeholder="內部聯繫紀錄、承辦窗口等，不會公開"></textarea></div>
+        <div class="field full"><label for="progressPhoto">處理／完工照片（選填）</label><input id="progressPhoto" type="file" accept="image/jpeg,image/png,image/webp"><span class="help">單張最多 5 MB；照片會公開顯示，請先確認不含個資、車牌或人臉。</span></div>
+        <div class="field full"><button id="saveUpdateBtn" class="btn" type="submit">儲存案件進度</button></div>
+      </form>
+      <h3>歷次處理紀錄</h3><div id="adminTimeline" class="timeline"></div>
+    </section>
+  </section>
+</main>
+<footer>桃園市新屋區石磊里｜里民服務平台</footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/config.js"></script><script src="js/common.js"></script><script src="js/admin.js"></script>
+</body></html>

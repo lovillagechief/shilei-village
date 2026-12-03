@@ -1,0 +1,79 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>我要通報｜石磊里</title><link rel="stylesheet" href="css/style.css"><link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"></head><body>
+<header><div class="container"><div class="brand">里民服務平台</div><div class="subbrand">桃園市新屋區石磊里</div><nav><a href="index.html">首頁</a><a href="report.html">我要通報</a><a href="cases.html">案件列表</a><a href="map.html">案件地圖</a></nav></div></header>
+<main class="container"><h1 class="page-title">我要通報問題</h1><p class="muted">請填寫問題資訊。標示 <span class="required">*</span> 為必填。</p>
+<form id="reportForm" class="card"><div class="form-grid">
+<div class="field"><label>通報類別 <span class="required">*</span></label><select id="category" required><option value="">請選擇</option><option>道路破損</option><option>路燈故障</option><option>排水溝問題</option><option>垃圾及環境</option><option>樹木修剪</option><option>交通設施</option><option>無障礙設施</option><option>其他問題</option></select></div>
+<div class="field"><label>問題地點 <span class="required">*</span></label><input id="location" required maxlength="200" placeholder="例如：石磊里○○路○號附近"></div>
+<div class="field full"><label>在地圖上標記位置（選填）</label><div id="pickMap"></div><div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px"><button id="locateBtn" class="btn secondary" type="button">◎ 定位目前位置</button><button id="clearLocationBtn" class="btn secondary" type="button">清除地圖標記</button></div><div id="locationStatus" class="help" role="status" aria-live="polite">可點擊地圖標記問題位置，或按「定位目前位置」取得手機定位。定位需允許瀏覽器存取位置；也可只填地址。</div><input id="lat" type="hidden"><input id="lng" type="hidden"></div>
+<div class="field full"><label>問題描述 <span class="required">*</span></label><textarea id="description" required minlength="5" maxlength="3000" placeholder="請描述問題狀況、發生位置及可能影響…"></textarea></div>
+<div class="field full"><label>現場照片（最多 5 張，每張 5MB 以內）</label><input id="photos" type="file" accept="image/jpeg,image/png,image/webp" multiple><div style="display:flex;gap:8px;align-items:center;margin-top:8px"><button id="clearPhotos" type="button" class="btn secondary" disabled>清除已選照片</button><span id="photoCount" class="help">尚未選擇照片</span></div><div class="help">照片將公開供案件查詢，請勿上傳人臉、車牌、門牌或個人文件等敏感資訊。</div><div id="preview" class="photos"></div></div>
+<div class="field"><label>通報人姓名 <span class="required">*</span></label><input id="name" required maxlength="80" autocomplete="name"></div>
+<div class="field"><label>聯絡電話 <span class="required">*</span></label><input id="phone" required maxlength="30" inputmode="tel" autocomplete="tel"></div>
+<div class="field full"><label><input id="agree" type="checkbox" required style="width:auto"> 我已閱讀個資及公開資訊說明，並同意提供資料以處理本次通報。</label><div class="help">姓名及電話僅供案件處理使用，不會出現在公開案件頁面。第一階段尚未提供 LINE 通知綁定。</div></div>
+</div><div id="message" class="notice hidden" role="status"></div><div style="margin-top:18px"><button id="submitBtn" class="btn" type="submit">送出通報</button></div></form></main>
+<footer>桃園市新屋區石磊里｜里民服務平台</footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script src="js/config.js"></script><script src="js/common.js"></script><script>
+const map=L.map('pickMap').setView([24.972,120.995],15);L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap'}).addTo(map);let marker;
+const locationStatus=document.querySelector('#locationStatus');
+function setPickedLocation(latlng,zoom=18,label='已標記問題位置'){if(marker)map.removeLayer(marker);marker=L.marker(latlng).addTo(map).bindPopup(label).openPopup();document.querySelector('#lat').value=latlng.lat;document.querySelector('#lng').value=latlng.lng;map.setView(latlng,zoom);}
+async function fillAddressFromCoordinates(latlng){
+ const input=document.querySelector('#location');
+ locationStatus.textContent='正在依定位座標查詢地址…';
+ try{
+  const url=`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${encodeURIComponent(latlng.lat)}&lon=${encodeURIComponent(latlng.lng)}&zoom=18&addressdetails=1&accept-language=zh-TW`;
+  const response=await fetch(url,{headers:{'Accept':'application/json'}});
+  if(!response.ok)throw new Error('地址查詢服務暫時無法使用');
+  const data=await response.json();
+  const a=data.address||{};
+  const parts=[a.country==='台灣'?null:a.country,a.county,a.city_district||a.city,a.suburb||a.village||a.town,a.road,a.house_number].filter(Boolean);
+  let address=parts.join('');
+  if(!address)address=data.display_name||'';
+  if(address){
+   input.value=address;
+   locationStatus.textContent=`已自動帶入地址：「${address}」。請確認是否為實際問題地點，可自行修改；若地址不精確，請在地圖上重新標記。`;
+  }else{
+   locationStatus.textContent='已取得座標，但地圖服務沒有回傳可用地址。請手動輸入問題地點。';
+  }
+ }catch(err){
+  locationStatus.textContent='已取得定位座標，但地址查詢失敗。請手動輸入問題地點；地圖標記仍然保留。';
+ }
+}
+map.on('click',async e=>{setPickedLocation(e.latlng,18);locationStatus.textContent=`已手動標記座標：${e.latlng.lat.toFixed(6)}, ${e.latlng.lng.toFixed(6)}；正在查詢地址…`;await fillAddressFromCoordinates(e.latlng);});
+document.querySelector('#locateBtn').addEventListener('click',()=>{
+ const btn=document.querySelector('#locateBtn');
+ if(!('geolocation' in navigator)){locationStatus.textContent='此瀏覽器不支援定位功能，請改用地圖手動標記。';return;}
+ btn.disabled=true;btn.textContent='正在取得位置…';locationStatus.textContent='正在向手機或電腦取得定位，請稍候並允許位置存取。';
+ navigator.geolocation.getCurrentPosition(pos=>{
+   const latlng={lat:pos.coords.latitude,lng:pos.coords.longitude};
+   setPickedLocation(latlng,18,'目前定位位置（請確認是否為實際問題地點）');
+   const accuracy=Math.round(pos.coords.accuracy||0);
+   locationStatus.textContent=`定位成功，估計精度約 ${accuracy} 公尺；正在查詢地址…`;
+   fillAddressFromCoordinates(latlng).then(()=>{
+    const status=locationStatus.textContent;
+    locationStatus.textContent=`${status}（GPS 估計精度約 ${accuracy} 公尺）`;
+   });
+   btn.disabled=false;btn.textContent='◎ 重新定位';
+ },err=>{
+   const messages={1:'你尚未允許定位。請在 iPhone 設定或瀏覽器網站設定中允許此網站使用位置。',2:'目前無法取得位置，可能是 GPS 或網路訊號不足，請移至戶外再試，或手動點選地圖。',3:'定位逾時，請再試一次，或手動點選地圖。'};
+   locationStatus.textContent=(messages[err.code]||'定位失敗，請改用地圖手動標記。')+(location.protocol!=='https:'?'（定位通常需要 HTTPS 網址。）':'');
+   btn.disabled=false;btn.textContent='◎ 重新定位';
+ },{enableHighAccuracy:true,timeout:20000,maximumAge:0});
+});
+document.querySelector('#clearLocationBtn').addEventListener('click',()=>{if(marker){map.removeLayer(marker);marker=null;}document.querySelector('#lat').value='';document.querySelector('#lng').value='';locationStatus.textContent='已清除位置標記。仍可填寫文字地址，或重新定位。'});
+const photoInput=document.querySelector('#photos');
+const clearPhotosBtn=document.querySelector('#clearPhotos');
+const photoCount=document.querySelector('#photoCount');
+function clearSelectedPhotos(){photoInput.value='';document.querySelector('#preview').innerHTML='';clearPhotosBtn.disabled=true;photoCount.textContent='尚未選擇照片';}
+clearPhotosBtn.addEventListener('click',clearSelectedPhotos);
+photoInput.addEventListener('change',e=>{const files=[...e.target.files];const p=document.querySelector('#preview');p.innerHTML='';if(files.length>5){alert('最多上傳 5 張照片');clearSelectedPhotos();return;}for(const f of files){if(f.size>5*1024*1024){alert('每張照片不可超過 5MB');clearSelectedPhotos();return;}const img=document.createElement('img');img.src=URL.createObjectURL(f);p.append(img);}clearPhotosBtn.disabled=files.length===0;photoCount.textContent=files.length?`已選擇 ${files.length} 張照片`:'尚未選擇照片';});
+document.querySelector('#reportForm').addEventListener('submit',async e=>{e.preventDefault();const btn=document.querySelector('#submitBtn'),msg=document.querySelector('#message');btn.disabled=true;btn.textContent='送出中…';msg.classList.remove('hidden','error','success');msg.textContent='正在上傳資料，請勿關閉頁面。';
+try{
+ const files=[...document.querySelector('#photos').files];if(files.length>5)throw new Error('最多上傳 5 張照片。');
+ const paths=[];for(const f of files){if(f.size>5*1024*1024)throw new Error('每張照片不可超過 5MB。');if(!['image/jpeg','image/png','image/webp'].includes(f.type))throw new Error('照片格式僅支援 JPG、PNG、WEBP。');const ext=f.name.split('.').pop().toLowerCase();const path=`incoming/${crypto.randomUUID()}/${crypto.randomUUID()}.${ext}`;const {error}=await supabaseClient.storage.from('report-photos').upload(path,f,{contentType:f.type,upsert:false});if(error)throw error;paths.push(path);}
+ const payload={category:$('#category').value,location:$('#location').value,description:$('#description').value,reporter_name:$('#name').value,reporter_phone:$('#phone').value,latitude:$('#lat').value||null,longitude:$('#lng').value||null,photo_paths:paths};
+ const res=await fetch(cfg.FUNCTION_URL,{method:'POST',headers:{'Content-Type':'application/json','apikey':cfg.SUPABASE_ANON_KEY,'Authorization':'Bearer '+cfg.SUPABASE_ANON_KEY},body:JSON.stringify(payload)});
+ const result=await res.json();if(!res.ok||!result.success)throw new Error(result.error||'送出失敗，請稍後再試。');
+ msg.classList.add('success');msg.innerHTML=`通報成功！案件編號：<strong>${escapeHtml(result.case_number)}</strong><br><a href="case.html?id=${encodeURIComponent(result.case_number)}">查看案件進度</a>`;document.querySelector('#reportForm').reset();clearSelectedPhotos();document.querySelector('#lat').value='';document.querySelector('#lng').value='';if(marker){map.removeLayer(marker);marker=null;}locationStatus.textContent='通報完成，地圖位置已清除。';
+}catch(err){msg.classList.add('error');msg.textContent=err.message||'送出失敗，請稍後再試。';}finally{btn.disabled=false;btn.textContent='送出通報';}
+});
+</script></body></html>

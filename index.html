@@ -1,0 +1,14 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#173b5e"><title>里民服務平台｜石磊里</title><link rel="stylesheet" href="css/style.css"></head><body>
+<header><div class="container"><div class="brand">里民服務平台</div><div class="subbrand">桃園市新屋區石磊里</div><nav><a href="index.html">首頁</a><a href="report.html">我要通報</a><a href="cases.html">案件列表</a><a href="map.html">案件地圖</a></nav></div></header>
+<main class="container"><section class="hero"><h1>讓問題被看見，<br>讓處理進度更透明。</h1><p>石磊里公共設施與環境問題通報平台。里民可提交問題，也能公開查詢案件處理進度。</p></section>
+<section class="grid">
+<a class="card action" href="report.html"><div class="symbol">📝</div><h2>我要通報問題</h2><p>回報道路、路燈、排水及環境等問題。</p><span class="btn">開始通報</span></a>
+<a class="card action" href="cases.html"><div class="symbol">📋</div><h2>案件進度查詢</h2><p>瀏覽所有公開案件，依案件編號查詢。</p><span class="btn secondary">查看案件</span></a>
+<a class="card action" href="map.html"><div class="symbol">📍</div><h2>通報案件地圖</h2><p>在地圖上查看里內通報案件分布。</p><span class="btn secondary">開啟地圖</span></a>
+</section>
+<section class="card"><h2>通報前請留意</h2><ul><li>請盡量提供清楚的問題地點及現場照片。</li><li>案件會公開顯示問題描述、地點及處理進度。</li><li>請勿在照片中包含身分證件、個人文件或其他敏感個資。</li><li>通報人的姓名及電話不會公開顯示。</li></ul></section>
+<section><h2>最新通報案件</h2><div id="latest" class="case-list"><p class="muted">載入中…</p></div></section></main>
+<footer>桃園市新屋區石磊里｜里民服務平台</footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="js/config.js"></script><script src="js/common.js"></script><script>
+(async()=>{try{const rows=await getPublicReports();const el=document.querySelector("#latest");el.innerHTML=rows.slice(0,3).map(r=>`<a class="case-card" href="case.html?id=${encodeURIComponent(r.case_number)}"><h3>${escapeHtml(r.case_number)} <span class="tag ${statusClass(r.status)}">${escapeHtml(r.status)}</span></h3><p>${escapeHtml(r.category)}｜${escapeHtml(r.location)}</p><p class="muted">${fmtDate(r.created_at)}</p></a>`).join("")||'<p class="muted">目前尚無公開案件。</p>'}catch(e){document.querySelector("#latest").innerHTML='<p class="muted">目前無法載入案件，請稍後再試。</p>'}})();
+</script></body></html>
