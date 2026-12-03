@@ -1,6 +1,38 @@
 <!doctype html>
 <html lang="zh-Hant">
 <head>
+<script>
+/* 每次開啟頁面檢查 GitHub Pages 版本；有新版時自動重新載入，包含管理後台。 */
+(() => {
+  const CURRENT_BUILD = "20261203-2135";
+  const VERSION_URL = new URL("version.json", document.baseURI);
+  VERSION_URL.searchParams.set("_", Date.now().toString());
+  fetch(VERSION_URL, { cache: "no-store" })
+    .then(response => { if (!response.ok) throw new Error("version check failed"); return response.json(); })
+    .then(data => {
+      const latest = String(data.version || "");
+      if (!latest || latest === CURRENT_BUILD) {
+        // 即使 HTML 已從快取載入，也讓本頁本機 CSS/JS 以版本參數取得最新檔案。
+        document.querySelectorAll('script[src], link[rel="stylesheet"][href]').forEach(el => {
+          const attr = el.tagName === "SCRIPT" ? "src" : "href";
+          const raw = el.getAttribute(attr);
+          if (!raw || /^https?:\/\//i.test(raw)) return;
+          const u = new URL(raw, document.baseURI);
+          u.searchParams.set("v", latest || CURRENT_BUILD);
+          el.setAttribute(attr, u.href);
+        });
+        return;
+      }
+      const guardKey = "shilei-auto-update-" + latest;
+      if (sessionStorage.getItem(guardKey) === "1") return;
+      sessionStorage.setItem(guardKey, "1");
+      const next = new URL(location.href);
+      next.searchParams.set("_v", latest);
+      location.replace(next.href);
+    })
+    .catch(error => console.warn("網站版本檢查暫時失敗，繼續載入目前版本。", error));
+})();
+</script>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="robots" content="noindex,nofollow">
   <title>里長管理後台｜石磊里</title>

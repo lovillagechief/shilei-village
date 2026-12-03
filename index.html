@@ -1,4 +1,36 @@
-<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#173b5e"><title>里民服務平台｜石磊里</title><link rel="stylesheet" href="css/style.css"></head><body>
+<!doctype html><html lang="zh-Hant"><head>
+<script>
+/* 每次開啟頁面檢查 GitHub Pages 版本；有新版時自動重新載入，包含管理後台。 */
+(() => {
+  const CURRENT_BUILD = "20261203-2135";
+  const VERSION_URL = new URL("version.json", document.baseURI);
+  VERSION_URL.searchParams.set("_", Date.now().toString());
+  fetch(VERSION_URL, { cache: "no-store" })
+    .then(response => { if (!response.ok) throw new Error("version check failed"); return response.json(); })
+    .then(data => {
+      const latest = String(data.version || "");
+      if (!latest || latest === CURRENT_BUILD) {
+        // 即使 HTML 已從快取載入，也讓本頁本機 CSS/JS 以版本參數取得最新檔案。
+        document.querySelectorAll('script[src], link[rel="stylesheet"][href]').forEach(el => {
+          const attr = el.tagName === "SCRIPT" ? "src" : "href";
+          const raw = el.getAttribute(attr);
+          if (!raw || /^https?:\/\//i.test(raw)) return;
+          const u = new URL(raw, document.baseURI);
+          u.searchParams.set("v", latest || CURRENT_BUILD);
+          el.setAttribute(attr, u.href);
+        });
+        return;
+      }
+      const guardKey = "shilei-auto-update-" + latest;
+      if (sessionStorage.getItem(guardKey) === "1") return;
+      sessionStorage.setItem(guardKey, "1");
+      const next = new URL(location.href);
+      next.searchParams.set("_v", latest);
+      location.replace(next.href);
+    })
+    .catch(error => console.warn("網站版本檢查暫時失敗，繼續載入目前版本。", error));
+})();
+</script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#173b5e"><title>里民服務平台｜石磊里</title><link rel="stylesheet" href="css/style.css"></head><body>
 <header><div class="container"><div class="brand">里民服務平台</div><div class="subbrand">桃園市新屋區石磊里</div><nav><a href="index.html">首頁</a><a href="report.html">我要通報</a><a href="cases.html">案件列表</a><a href="map.html">案件地圖</a></nav></div></header>
 <main class="container"><section class="hero"><h1>讓問題被看見，<br>讓處理進度更透明。</h1><p>石磊里公共設施與環境問題通報平台。里民可提交問題，也能公開查詢案件處理進度。</p></section>
 <section class="grid">
