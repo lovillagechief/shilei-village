@@ -7,3 +7,33 @@
 .btn.danger:hover{background:#912018}
 .deleted-toggle{display:flex;align-items:center;gap:8px;font-size:.9rem;color:var(--muted)}
 .deleted-row{opacity:.72;background:#fff7f5}
+
+/* 手機版修正：已刪除案件篩選固定獨立一列，避免文字被擠成直排 */
+.admin-filters .deleted-toggle {
+  grid-column: 1 / -1;
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  width: max-content;
+  max-width: 100%;
+  min-width: 0;
+  white-space: nowrap;
+  gap: 9px;
+  padding: 6px 2px;
+  writing-mode: horizontal-tb;
+  overflow-wrap: normal;
+  word-break: keep-all;
+}
+.admin-filters .deleted-toggle input[type="checkbox"] {
+  width: 20px;
+  min-width: 20px;
+  height: 20px;
+  margin: 0;
+  flex: 0 0 20px;
+}
+@media (max-width:700px) {
+  .admin-filters .deleted-toggle {
+    grid-column: 1;
+    justify-self: start;
+  }
+}
