@@ -99,3 +99,100 @@ grant execute on function public.admin_update_report(uuid,public.report_status,p
 
 -- 可用以下查詢確認授權名單（不要把 UID 或 Email 公開張貼）：
 -- select display_name, role, created_at from public.admin_users;
+ 
+
+-- ===== 誤報案件軟刪除／恢復功能（新增功能；在既有專案執行一次） =====
+-- 不實體刪除案件，保留通報人資料、照片及處理歷程供管理追查。
+alter table public.reports
+  add column if not exists deleted_at timestamptz,
+  add column if not exists deleted_by uuid references auth.users(id) on delete set null,
+  add column if not exists deletion_reason text;
+
+-- 公開案件 View 排除已刪除案件；民眾列表、地圖及案件查詢皆不再顯示。
+create or replace view public.public_reports
+with (security_barrier = true)
+as
+select
+  id, case_number, category, location, latitude, longitude, description,
+  status, priority, assigned_agency, expected_date, completed_at,
+  created_at, updated_at
+from public.reports
+where is_public = true and deleted_at is null;
+
+create or replace view public.public_report_photos
+with (security_barrier = true)
+as
+select rp.id, rp.report_id, rp.storage_path, rp.photo_type, rp.created_at
+from public.report_photos rp
+join public.reports r on r.id = rp.report_id
+where r.is_public = true and r.deleted_at is null and rp.is_public = true;
+
+create or replace view public.public_report_updates
+with (security_barrier = true)
+as
+select
+  ru.id, ru.report_id, r.case_number, ru.new_status, ru.public_reply, ru.created_at
+from public.report_updates ru
+join public.reports r on r.id = ru.report_id
+where r.is_public = true and r.deleted_at is null;
+
+-- 僅已授權管理者可執行軟刪除。
+create or replace function public.admin_soft_delete_report(
+  p_report_id uuid,
+  p_reason text
+)
+returns void
+language plpgsql
+security definer
+set search_path = public, auth
+as $$
+begin
+  if auth.uid() is null or not public.is_admin() then
+    raise exception 'unauthorized';
+  end if;
+  if p_reason is null or char_length(trim(p_reason)) < 2 or char_length(trim(p_reason)) > 500 then
+    raise exception 'deletion_reason_required';
+  end if;
+
+  update public.reports
+  set deleted_at = now(),
+      deleted_by = auth.uid(),
+      deletion_reason = trim(p_reason),
+      updated_at = now()
+  where id = p_report_id and deleted_at is null;
+
+  if not found then
+    raise exception 'case_not_found_or_already_deleted';
+  end if;
+end;
+$$;
+
+-- 僅已授權管理者可恢復案件。
+create or replace function public.admin_restore_report(p_report_id uuid)
+returns void
+language plpgsql
+security definer
+set search_path = public, auth
+as $$
+begin
+  if auth.uid() is null or not public.is_admin() then
+    raise exception 'unauthorized';
+  end if;
+
+  update public.reports
+  set deleted_at = null,
+      deleted_by = null,
+      deletion_reason = null,
+      updated_at = now()
+  where id = p_report_id and deleted_at is not null;
+
+  if not found then
+    raise exception 'case_not_found_or_not_deleted';
+  end if;
+end;
+$$;
+
+revoke all on function public.admin_soft_delete_report(uuid,text) from public, anon;
+revoke all on function public.admin_restore_report(uuid) from public, anon;
+grant execute on function public.admin_soft_delete_report(uuid,text) to authenticated;
+grant execute on function public.admin_restore_report(uuid) to authenticated;

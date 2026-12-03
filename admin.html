@@ -42,13 +42,14 @@
         <input id="searchInput" type="search" placeholder="搜尋案件編號、地點、通報人或電話">
         <select id="statusFilter"><option value="">全部狀態</option><option>待確認</option><option>已受理</option><option>處理中</option><option>已轉交權責單位</option><option>已完成</option><option>暫無法處理</option></select>
         <select id="categoryFilter"><option value="">全部類別</option></select>
+        <label class="deleted-toggle"><input id="showDeleted" type="checkbox"> 顯示已刪除案件</label>
       </div>
       <div class="table-wrap"><table class="admin-table"><thead><tr><th>案件編號</th><th>類別／地點</th><th>狀態</th><th>通報時間</th><th>通報人</th><th></th></tr></thead><tbody id="reportRows"><tr><td colspan="6" class="muted">載入中…</td></tr></tbody></table></div>
       <p id="resultCount" class="muted small"></p>
     </div>
 
     <section id="detailPanel" class="card admin-detail hidden">
-      <div class="admin-list-heading"><div><h2 id="detailTitle">案件詳情</h2><p id="detailMeta" class="muted"></p></div><button id="closeDetailBtn" class="btn secondary">關閉</button></div>
+      <div class="admin-list-heading"><div><h2 id="detailTitle">案件詳情</h2><p id="detailMeta" class="muted"></p></div><div class="detail-actions"><button id="deleteReportBtn" class="btn danger" type="button">刪除案件</button><button id="restoreReportBtn" class="btn secondary hidden" type="button">恢復案件</button><button id="closeDetailBtn" class="btn secondary" type="button">關閉</button></div></div>
       <div id="privateInfo" class="private-info"></div>
       <div class="admin-detail-grid">
         <div><h3>案件內容</h3><div id="reportDescription"></div><div id="reportPhotos" class="admin-photos"></div></div>
