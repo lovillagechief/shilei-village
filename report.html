@@ -57,9 +57,19 @@ async function fillAddressFromCoordinates(latlng){
   if(!response.ok)throw new Error('地址查詢服務暫時無法使用');
   const data=await response.json();
   const a=data.address||{};
-  const parts=[a.country==='台灣'?null:a.country,a.county,a.city_district||a.city,a.suburb||a.village||a.town,a.road,a.house_number].filter(Boolean);
+  // 地址只組合行政區與道路門牌，不加入國家名稱。
+  const parts=[a.county,a.city_district||a.city,a.suburb||a.village||a.town,a.road,a.house_number]
+    .filter(value=>typeof value==='string' && value.trim())
+    .map(value=>value.trim());
   let address=parts.join('');
-  if(!address)address=data.display_name||'';
+  // 若 Nominatim 沒有回傳可組合的地址，使用 display_name 時也移除國家名稱。
+  if(!address){
+   const countryNames=['台灣','臺灣','Taiwan','Republic of China','中華民國'];
+   address=String(data.display_name||'').split(',')
+    .map(part=>part.trim())
+    .filter(part=>part && !countryNames.some(country=>part.toLowerCase()===country.toLowerCase()))
+    .join('');
+  }
   if(address){
    input.value=address;
    locationStatus.textContent=`已自動帶入地址：「${address}」。請確認是否為實際問題地點，可自行修改；若地址不精確，請在地圖上重新標記。`;
